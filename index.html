@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FisioTest">
+<meta name="theme-color" content="#ffffff">
+<title>FisioTest – Simulatore esame</title>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f2f2f2;--teal:#14aecb;--teal2:#a9e3ea;--ink:#2b2f36;--mut:#7d7f88;--card:#ffffff;--field:#e8e8e8;--red:#d9534f;--ok:#2e9d6a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font:15px/1.45 Ubuntu,system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.scr.on{display:flex}
+.top{display:flex;align-items:center;justify-content:center;position:relative;height:54px;font-weight:700;font-size:17px;color:var(--teal);flex:none;background:#fff;border-bottom:1px solid #d9d9d9}
+.top .back{position:absolute;left:10px;background:none;border:0;color:#222;font:400 17px Ubuntu,sans-serif;padding:10px 6px}
+.body{flex:1;overflow:auto;padding:16px 18px 18px}
+.note{font-size:15px;line-height:1.3;color:var(--ink);margin:4px 0 22px}
+label{display:block;font-weight:700;font-size:15px;margin:0 0 10px}
+.inp{display:flex;align-items:center;gap:14px;background:var(--field);border-radius:28px;padding:0 18px;margin-bottom:26px}
+.inp svg{flex:none;opacity:.55}
+.inp input{border:0;background:none;font:16px Ubuntu,sans-serif;height:52px;width:100%;outline:none;color:var(--ink)}
+.err{color:var(--red);font-size:13px;min-height:18px}
+.foot{padding:10px 18px 14px;display:flex;gap:12px;flex:none}
+.btn{flex:1;height:52px;border:0;border-radius:26px;background:var(--teal);color:#fff;font:700 17px Ubuntu,sans-serif}
+.btn.grey{background:#dedede;color:#777}
+.warn{display:flex;gap:12px;align-items:center;background:#fbd9c9;color:#c0573a;border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:14px}
+h3{font-size:14px;margin:18px 0 8px}
+.box{background:var(--field);border-radius:12px;padding:6px 14px}
+.row{display:flex;gap:14px;align-items:center;padding:9px 0}
+.row b{display:block;font-weight:500}.row small{color:var(--mut)}
+.row svg{flex:none;opacity:.6}
+#exam{background:var(--teal2)}
+#exam .top{color:#111;font-weight:700;font-size:18px;background:transparent;border:0}
+.cons{position:absolute;right:12px;background:#fff;border:0;border-radius:14px;color:var(--teal);font:700 13px Ubuntu,sans-serif;padding:6px 12px}
+.track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;padding:6px 16px;overflow:auto}
+.q{background:var(--card);border-radius:14px;padding:16px 16px 10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.q .n{font-size:12px;color:var(--mut)}
+.q p{font-weight:500;margin:4px 0 12px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;font:15px Ubuntu,sans-serif;color:var(--ink);padding:11px 2px;text-align:left}
+.rad{width:18px;height:18px;border-radius:50%;border:1.5px solid #b9b0b6;display:grid;place-items:center;flex:none}
+.opt.sel .rad{border-color:var(--ink)}.opt.sel .rad::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--ink)}
+.bar{display:flex;align-items:center;gap:10px;background:var(--card);padding:10px 16px calc(10px + env(safe-area-inset-bottom));margin-bottom:calc(-1*env(safe-area-inset-bottom));flex:none}
+.nav{height:34px;border:0;border-radius:17px;background:#e4e4e4;color:#666;font:14px Ubuntu,sans-serif;padding:0 14px}
+.cnt{margin-left:auto;font-weight:500}
+.center{text-align:center}
+.ico{width:64px;height:64px;border-radius:50%;background:#e9dfe6;display:grid;place-items:center;margin:28px auto 14px}
+.big{font-size:18px;font-weight:500;margin:0 0 6px}
+.sub{font-size:13px;color:var(--mut);margin:0 auto 18px;max-width:300px}
+.logo{padding:40px 22px 0;flex:1}
+.logo h1{color:var(--teal);font-size:34px;margin:10px 0 0;font-weight:500}
+.logo small{color:var(--mut)}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section class="scr on" id="home">
+  <div class="logo">
+    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#38b6c6" stroke-width="2.4" stroke-linecap="round"><path d="M10 6h20v12M10 6v34h14"/><path d="M16 15h8M16 22h10M16 29h6"/><circle cx="33" cy="33" r="9"/><path d="M29 33l3 3 5-6"/></svg>
+    <h1>FisioTest</h1>
+    <small>Simulatore esame di Fisiologia · vero/falso</small>
+  </div>
+  <div class="foot"><button class="btn" data-go="login">Inizia</button></div>
+</section>
+
+<!-- ACCESSO -->
+<section class="scr" id="login">
+  <div class="top"><button class="back" data-go="home"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="#222" stroke-width="2" style="vertical-align:-3px;margin-right:8px"><path d="M9 2L2 9l7 7"/></svg>Indietro</button>Accesso</div>
+  <div class="body">
+    <p class="note">Nota che, per accedere, l'esame deve essere già avviato e devi risultare presente.</p>
+    <label for="mat">Inserisci la tua matricola</label>
+    <div class="inp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/><circle cx="12" cy="10" r="3"/><path d="M7 17c1-2.5 3-3.5 5-3.5s4 1 5 3.5"/></svg><input id="mat" inputmode="numeric" placeholder="123456" autocomplete="off"></div>
+    <label for="cod">Inserisci il codice dell'esame</label>
+    <div class="inp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input id="cod" inputmode="numeric" placeholder="Codice" autocomplete="off"></div>
+    <div class="err" id="lerr"></div>
+  </div>
+  <div class="foot"><button class="btn" id="cerca">Cerca</button></div>
+</section>
+
+<!-- RIEPILOGO -->
+<section class="scr" id="riep">
+  <div class="top">Riepilogo</div>
+  <div class="body">
+    <div class="warn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c0573a" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>Stai per fare un esame di prova, le risposte non saranno registrate.</div>
+    <p class="note" style="margin-bottom:8px">Verifica che i dati siano corretti. Nota, puoi effettuare l'accesso una volta sola.</p>
+    <h3>I tuoi dati</h3>
+    <div class="box">
+      <div class="row"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/><circle cx="12" cy="10" r="3"/></svg><div><b id="rmat"></b><small>Matricola</small></div></div>
+      <div class="row"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c1-4 4-6 7-6s6 2 7 6M17 11h5M17 15h5"/></svg><div><b>Martina</b><small>Nominativo</small></div></div>
+    </div>
+    <h3>I dati dell'esame</h3>
+    <div class="box">
+      <div class="row"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M5 5h14M12 5v15"/></svg><div><b>Basi funzionali della vita</b><small>Nome</small></div></div>
+      <div class="row"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b>60 minuti</b><small>Durata</small></div></div>
+    </div>
+  </div>
+  <div class="foot"><button class="btn grey" data-go="login">Indietro</button><button class="btn" id="accedi">Accedi</button></div>
+</section>
+
+<!-- PROVA -->
+<section class="scr" id="exam">
+  <div class="top"><span id="timer">60 minuti</span><button class="cons" id="consBtn">Consegna ⇪</button></div>
+  <div class="track" id="track"></div>
+  <div class="bar"><button class="nav" id="prev" aria-label="Indietro">←</button><button class="nav" id="next">Avanti →</button><span class="cnt" id="cnt">1/60</span></div>
+</section>
+
+<!-- CONFERMA CONSEGNA -->
+<section class="scr" id="conf">
+  <div class="top" style="color:#222;font-weight:500">Consegna</div>
+  <div class="body center">
+    <div class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#38b6c6" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div>
+    <p class="big">Consegnare l'esame?</p>
+    <p class="sub">Una volta consegnato l'esame non potrai più cambiare le risposte.</p>
+    <div class="box" style="text-align:left"><div class="row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v.5M12 11v5"/></svg><span id="confTxt"></span></div></div>
+  </div>
+  <div class="foot"><button class="btn grey" id="confBack">Indietro</button><button class="btn" id="confOk">Consegna ✓</button></div>
+</section>
+
+<!-- ESITO -->
+<section class="scr" id="done" style="background:#f2f2f2">
+  <div class="top" style="color:#222;font-size:17px;background:#fff;border-bottom:1px solid #ddd;height:54px">Consegna</div>
+  <div class="body center" style="padding:0 22px">
+    <div style="width:118px;height:118px;border-radius:50%;background:#def3e4;display:grid;place-items:center;margin:34px auto 26px"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#2e9d6a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v7"/><path d="M8.5 7.5h3M8.5 10.5h2"/><path d="M14 18l2 2 4-4"/></svg></div>
+    <p style="font-size:22px;font-weight:700;margin:0 0 14px;color:#222">Consegna effettuata</p>
+    <p id="why" style="font-size:15px;color:#222;margin:0 0 20px">Consegna delle risposte avvenuta con successo, ora puoi uscire dall'applicazione.</p>
+    <div style="display:flex;align-items:center;gap:22px;background:#e9e9e9;border-radius:18px;padding:16px 22px;text-align:left"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><div><b id="nAns" style="font-weight:400;font-size:15px;color:#222;display:block"></b><small style="color:#8a8a8a;font-size:15px">Risposte date</small></div></div>
+  </div>
+  <div class="foot"><button class="btn" data-go="home" style="height:52px;border-radius:26px;background:#14aecb;font-weight:700;font-size:17px">Esci</button></div>
+</section>
+
+<script>
+{
+/* Domande dal paniere d'esame. [testo, risposta (true=Vero), argomento, spiegazione se falsa] */
+const Q=[
+["Lo iodio è indispensabile per la sintesi degli ormoni tiroidei.",1,"end"],
+["Gli ormoni raggiungono l'organo bersaglio tramite il sistema nervoso.",0,"end","Viaggiano nel sangue."],
+["La risposta ormonale, rispetto a quella mediata da neurotrasmettitori, è più lenta.",1,"end"],
+["L'emivita di un ormone è il tempo necessario per raddoppiare la sua concentrazione.",0,"end","È il tempo in cui la concentrazione si dimezza."],
+["Gli osmocettori ipotalamici possono stimolare il rilascio dell'ormone ADH.",1,"end"],
+["Il sistema endocrino contribuisce a mantenere l'omeostasi dell'organismo.",1,"end"],
+["L'insulina è un ormone steroideo prodotto nel fegato.",0,"end","È un ormone peptidico prodotto dalle cellule beta del pancreas."],
+["La specificità della risposta a un ormone non dipende dal tipo di recettore a cui si lega.",0,"end","Dipende proprio dal recettore."],
+["Gli ormoni tiroidei contribuiscono in modo fondamentale alla diminuzione della produzione di calore.",0,"end","Aumentano metabolismo e produzione di calore."],
+["Glucagone, adrenalina e cortisolo agiscono in modo sinergico nell'aumentare la glicemia.",1,"end"],
+["La sindrome di Cushing è dovuta a valori bassi di cortisolo.",0,"end","È dovuta a un eccesso di cortisolo."],
+["Le isole di Langerhans producono glucagone.",1,"end"],
+["La concentrazione plasmatica di un ormone può controllare la secrezione dell'ormone stesso.",1,"end"],
+["La midollare del surrene non produce glucocorticoidi ma produce adrenalina e noradrenalina.",1,"end"],
+["L'ormone T4 è più potente dell'ormone T3.",0,"end","Il più potente è il T3; il T4 viene convertito in T3."],
+["L'insulina è iperglicemizzante.",0,"end","È ipoglicemizzante."],
+["Le cellule beta del pancreas secernono insulina.",1,"end"],
+["La corticale del surrene produce i mineralcorticoidi.",1,"end"],
+["Ossitocina e vasopressina sono secrete dall'adenoipofisi.",0,"end","Sono secrete dalla neuroipofisi."],
+["Nell'ovaio, i follicoli primari si sviluppano sotto l'influsso del progesterone.",0,"rip","Si sviluppano sotto l'influsso dell'FSH."],
+["La secrezione ovarica degli estrogeni raggiunge il picco alla fine della fase follicolare tardiva.",1,"rip"],
+["Il progesterone in gravidanza serve per inibire le contrazioni del parto.",1,"rip"],
+["La placenta secerne ormoni.",1,"rip"],
+["In gravidanza il corpo luteo permane per 9 mesi.",0,"rip","Regredisce dopo i primi mesi, quando la placenta subentra."],
+["La durata del complesso QRS corrisponde alla ripolarizzazione ventricolare.",0,"car","Il QRS è la depolarizzazione ventricolare."],
+["L'onda T corrisponde alla ripolarizzazione ventricolare.",1,"car"],
+["L'onda P riflette la depolarizzazione atriale.",1,"car"],
+["Il polso arterioso origina dall'espansione della parete aortica durante l'eiezione sistolica, che si diffonde lungo le arterie.",1,"car"],
+["Il peptide natriuretico atriale è un potente vasocostrittore.",0,"car","È un vasodilatatore."],
+["L'innervazione parasimpatica del cuore è indispensabile per l'attività del nodo seno-atriale.",0,"car","Il nodo SA è autoritmico."],
+["Durante il ciclo cardiaco, la pressione aortica minima si raggiunge immediatamente prima dell'apertura della valvola semilunare.",1,"car"],
+["La frequenza di contrazione del cuore è rallentata dalla stimolazione simpatica.",0,"car","Il simpatico la aumenta."],
+["L'apertura delle valvole semilunari avviene all'inizio della sistole ventricolare isometrica.",0,"car","Avviene alla fine della contrazione isovolumetrica, all'inizio dell'eiezione."],
+["Durante il rilasciamento ventricolare isovolumetrico le valvole cardiache sono chiuse e la pressione ventricolare scende rapidamente.",1,"car"],
+["Il potenziale d'azione delle cellule del miocardio presenta una fase di plateau della durata di 10 secondi.",0,"car","Il plateau dura circa 200 ms."],
+["La legge di Starling afferma che, entro i limiti fisiologici, l'energia della contrazione è proporzionale al volume telediastolico.",1,"car"],
+["Il cuore senza innervazione continua a mantenere la sua autoritmicità.",1,"car"],
+["Un aumento del ritorno venoso all'atrio destro induce una diminuzione della gittata cardiaca.",0,"car","La aumenta (legge di Starling)."],
+["Quando i valori pressori sono nell'intervallo fisiologico, i barocettori aortici e carotidei non si attivano.",0,"car","Scaricano in modo tonico anche a pressione normale."],
+["La resistenza periferica totale è causata dalla resistenza offerta dalle grandi vene.",0,"car","È data soprattutto dalle arteriole."],
+["Noradrenalina e adrenalina aumentano la frequenza cardiaca.",1,"car"],
+["Il ritorno venoso è influenzato anche dalla pompa respiratoria.",1,"car"],
+["La sistole ha una durata maggiore della diastole.",0,"car","A riposo dura di più la diastole."],
+["La gittata cardiaca è data dalla frequenza cardiaca per la gittata sistolica.",1,"car"],
+["Le vene sono un serbatoio di volume.",1,"car"],
+["Le arteriole sono un serbatoio di pressione.",0,"car","Il serbatoio di pressione sono le grandi arterie elastiche."],
+["Il gradiente di pressione e la resistenza influiscono sul flusso sanguigno.",1,"car"],
+["La curva di dissociazione dell'emoglobina si sposta a destra per un aumento della temperatura.",1,"res"],
+["Durante l'espirazione la pressione alveolare è maggiore di quella atmosferica.",1,"res"],
+["Il volume residuo è uguale alla somma dei volumi di riserva inspiratoria e di riserva espiratoria.",0,"res","Il volume residuo è l'aria che resta dopo un'espirazione massimale."],
+["Nella respirazione tranquilla, la pressione intrapleurica è negativa durante l'inspirazione e positiva durante l'espirazione.",0,"res","Resta negativa in tutto il ciclo."],
+["In caso di pneumotorace il polmone tende a collassare, spinto dalle forze elastiche di ritorno.",1,"res"],
+["Il ritmo della respirazione è sotto il controllo di gruppi di neuroni localizzati nel tronco encefalico.",1,"res"],
+["Una diminuzione del pH ematico induce uno stato di acidosi che viene compensato tramite ipoventilazione.",0,"res","Si compensa con iperventilazione."],
+["La curva di dissociazione dell'emoglobina si sposta a sinistra per una diminuzione del pH.",0,"res","Con pH più acido si sposta a destra."],
+["Negli spazi morti anatomici non avvengono scambi di gas.",1,"res"],
+["Nella respirazione tranquilla la fase di inspirazione è passiva.",0,"res","L'inspirazione è attiva; è l'espirazione tranquilla a essere passiva."],
+["Le cellule di tipo II degli alveoli polmonari secernono tensioattivo.",1,"res"],
+["Pneumotorace vuol dire aria nello spazio intrapleurico.",1,"res"],
+["I chemocettori centrali rispondono a variazioni di pH.",1,"res"],
+["Il flusso d'aria attraverso i polmoni dipende dal gradiente pressorio tra atmosfera e alveoli.",1,"res"],
+["L'ADH provoca diminuzione del volume di urina escreta e della sua diluizione.",1,"ren"],
+["L'assorbimento renale di acqua è sempre regolato dall'ormone aldosterone.",0,"ren","Gran parte è obbligatorio (tubulo prossimale) e la quota regolata dipende soprattutto dall'ADH."],
+["In assenza di ormone antidiuretico (ADH) l'osmolarità dell'urina cresce.",0,"ren","Senza ADH l'urina è diluita."],
+["I meccanismi tubulari renali contribuiscono alla regolazione del pH.",1,"ren"],
+["Il riassorbimento di acqua nel dotto collettore è regolato dall'ormone ADH.",1,"ren"],
+["La filtrazione avviene nel corpuscolo renale.",1,"ren"],
+["Il riassorbimento iso-osmotico avviene nel tubulo contorto distale.",0,"ren","Avviene nel tubulo prossimale."],
+["L'ansa di Henle ascendente riassorbe acqua.",0,"ren","Il tratto ascendente è impermeabile all'acqua."],
+["La velocità di filtrazione glomerulare è regolata dalla risposta miogena e dal feedback tubulo-glomerulare.",1,"ren"],
+["L'ultrafiltrato è come il plasma senza proteine.",1,"ren"],
+["Nel glomerulo renale l'arteriola afferente è quella che esce dal glomerulo.",0,"ren","L'afferente entra, l'efferente esce."],
+["Il tratto discendente dell'ansa di Henle è permeabile all'acqua.",1,"ren"],
+["Il sistema renina-angiotensina aumenta la pressione arteriosa media.",1,"ren"],
+["Il sangue entra nei capillari glomerulari attraverso le arteriole efferenti.",0,"ren","Entra dalle arteriole afferenti."],
+["Durante l'iperpolarizzazione il potenziale diventa più negativo.",1,"neu"],
+["Le cellule gliali svolgono un'azione di sostegno ai neuroni.",1,"neu"],
+["L'ingresso dello ione Na+ nella cellula neuronale è indispensabile per iniziare la depolarizzazione.",1,"neu"],
+["Per le cellule nervose il potenziale di membrana a riposo è uguale a +20 mV.",0,"neu","È circa −70 mV."],
+["La propagazione del segnale elettrico lungo i dendriti è più veloce in presenza di una guaina mielinica.",0,"neu","La mielina riveste gli assoni, non i dendriti."],
+["Gli oligodendrociti e le cellule di Schwann producono la guaina mielinica che circonda gli assoni.",1,"neu"],
+["I potenziali d'azione si propagano lungo i dendriti.",0,"neu","Si propagano lungo l'assone."],
+["I canali del sodio voltaggio-dipendenti si aprono in risposta a stimoli meccanici.",0,"neu","Si aprono per variazioni del potenziale di membrana."],
+["L'ingresso del calcio a livello della sinapsi provoca l'esocitosi del neurotrasmettitore.",1,"neu"],
+["Il sistema nervoso simpatico ha fibre pregangliari corte.",1,"neu"],
+["Il sistema nervoso parasimpatico ha fibre pregangliari lunghe.",1,"neu"],
+["I nervi spinali sono considerati misti perché contengono fibre afferenti ed efferenti.",1,"neu"],
+["Il sistema nervoso parasimpatico prevale a riposo.",1,"neu"],
+["Le sinapsi chimiche sono bidirezionali.",0,"neu","Sono unidirezionali."],
+["Il riflesso patellare è un arco riflesso monosinaptico.",1,"neu"],
+["La corteccia visiva si trova nel lobo occipitale.",1,"neu"],
+["La corteccia motoria è anteriore alla corteccia somatosensoriale.",1,"neu"],
+["Per codificare l'intensità di uno stimolo sensoriale è importante la frequenza dei potenziali d'azione generati.",1,"sen"],
+["La trasduzione sensoriale converte gli stimoli in potenziali graduati.",1,"sen"],
+["L'aumento della percezione dello stimolo sensoriale è detto assuefazione.",0,"sen","L'assuefazione è una riduzione della risposta."],
+["L'inibizione laterale facilita la percezione di uno stimolo sensoriale.",1,"sen"],
+["I bastoncelli sono assenti a livello della fovea.",1,"sen"],
+["I recettori somatosensoriali a lento adattamento rispondono per tutta la durata dello stimolo.",1,"sen"],
+["La visione notturna attiva i bastoncelli.",1,"sen"],
+["I recettori somatici sono attivati da stimoli che cadono in un'area specifica detta campo recettivo.",1,"sen"],
+["Una unità motoria è un motoneurone insieme a tutte le fibre muscolari che esso innerva.",1,"mus"],
+["Un'unità motoria ha un motoneurone che innerva una sola fibra muscolare.",0,"mus","Un motoneurone innerva più fibre."],
+["La sinapsi chimica tra un motoneurone e un muscolo si chiama giunzione neuromuscolare.",1,"mus"],
+["L'ATP è essenziale per il colpo di forza (power stroke).",1,"mus"],
+["La tropomiosina ha i siti di legame per il calcio.",0,"mus","Il calcio si lega alla troponina."],
+["Le fibre glicolitiche rapide resistono alla fatica.",0,"mus","Si affaticano rapidamente."],
+["Il calcio necessario alla contrazione del muscolo scheletrico è immagazzinato nel reticolo sarcoplasmatico.",1,"mus"],
+["Il muscolo liscio può essere unitario o multiunitario.",1,"mus"],
+["L'attività motoria interdigestiva pulisce lo stomaco e l'intestino tenue.",1,"gas"],
+["Il fegato svolge un'azione rilevante nella sintesi di lipidi.",1,"gas"],
+["I carboidrati sono assorbiti come monomeri.",1,"gas"],
+["Le amilasi sono enzimi della saliva e del succo pancreatico per la digestione dei carboidrati.",1,"gas"],
+["Le amilasi servono per la digestione delle proteine.",0,"gas","Digeriscono i carboidrati."],
+["I sali biliari aiutano la digestione dei grassi.",1,"gas"],
+["La cistifellea concentra la bile.",1,"gas"],
+["HCl e pepsina sono secreti nell'intestino tenue.",0,"gas","Sono secreti nello stomaco."],
+["Il complesso motorio migrante è una segmentazione a livello del fegato.",0,"gas","È un'attività motoria di stomaco e intestino nel periodo interdigestivo."],
+["I vasi sanguigni superficiali sono importanti per la termoregolazione.",1,"gas"],
+["La cute è l'organo più piccolo del nostro organismo.",0,"gas","È l'organo più esteso."]
+];
+const CODE="482917", N=60, TIME=3600, KEY="fisiotest1";
+const $=id=>document.getElementById(id);
+let st=null, tick=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const go=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));if(st){st.view=id;save()}};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='home'){st=null;try{localStorage.removeItem(KEY)}catch(e){}clearInterval(tick)}go(b.dataset.go)});
+
+function pick(){ // 60 domande pescate a caso, distribuite sugli argomenti
+  const g={};Q.forEach((q,i)=>(g[q[2]]=g[q[2]]||[]).push(i));
+  const ks=Object.keys(g);ks.forEach(k=>g[k].sort(()=>Math.random()-.5));
+  const out=[];let k=0;
+  while(out.length<N){const a=g[ks[k%ks.length]];if(a.length)out.push(a.pop());k++}
+  return out.sort(()=>Math.random()-.5);
+}
+$('cerca').onclick=()=>{
+  const m=$('mat').value.trim(),c=$('cod').value.trim();
+  if(!/^[0-9]{6}$/.test(m)){$('lerr').textContent='Matricola non trovata.';return}
+  if(c!==CODE){$('lerr').textContent='Codice esame non valido o esame non avviato.';return}
+  $('lerr').textContent='';$('rmat').textContent=m;
+  st={mat:m,qs:pick(),ans:{},end:0,view:'riep'};save();go('riep');
+};
+$('accedi').onclick=()=>{st.end=Date.now()+TIME*1000;save();build();go('exam');run()};
+
+function build(){
+  $('track').innerHTML=st.qs.map((qi,i)=>`<div class="slide"><div class="q"><div class="n">Domanda ${i+1}</div><p>${Q[qi][0]}</p>
+  ${['Vero','Falso'].map((t,v)=>`<button class="opt${st.ans[i]===(v?0:1)?' sel':''}" data-i="${i}" data-v="${v?0:1}"><span class="rad"></span>${t}</button>`).join('')}</div></div>`).join('');
+  $('track').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,v=+b.dataset.v;st.ans[i]=v;save();
+    b.parentNode.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b))});
+  let tm;$('track').onscroll=()=>{clearTimeout(tm);tm=setTimeout(()=>{idx=cur();upd()},120)};idx=0;upd();
+}
+let idx=0;const cur=()=>Math.round($('track').scrollLeft/$('track').clientWidth);
+function upd(){const i=idx;$('cnt').textContent=`${i+1}/${N}`;$('prev').style.visibility=i?'visible':'hidden';$('next').textContent=i===N-1?'Fine':'Avanti →'}
+const to=i=>{idx=Math.max(0,Math.min(N-1,i));upd();$('track').scrollTo({left:idx*$('track').clientWidth,behavior:'smooth'})};
+$('prev').onclick=()=>to(idx-1);
+$('next').onclick=()=>idx===N-1?openConf():to(idx+1);
+document.addEventListener('keydown',e=>{if(!$('exam').classList.contains('on'))return;if(e.key==='ArrowRight')to(idx+1);if(e.key==='ArrowLeft')to(idx-1)});
+
+function run(){clearInterval(tick);const f=()=>{const s=Math.max(0,Math.round((st.end-Date.now())/1000));
+  $('timer').textContent=s>=60?`${Math.ceil(s/60)} minuti`:`${s} secondi`;if(!s){clearInterval(tick);finish(true)}};f();tick=setInterval(f,1000)}
+function openConf(){$('confTxt').textContent=(n=>`Hai risposto a ${n} ${n===1?'domanda':'domande'} su ${N}`)(Object.keys(st.ans).length);go('conf')}
+$('consBtn').onclick=openConf;
+$('confBack').onclick=()=>go('exam');
+$('confOk').onclick=()=>finish(false);
+
+function finish(timeUp){
+  clearInterval(tick);
+  $('why').textContent=timeUp?"Tempo scaduto: risposte consegnate in automatico, ora puoi uscire dall'applicazione.":"Consegna delle risposte avvenuta con successo, ora puoi uscire dall'applicazione.";
+  $('nAns').textContent=`${Object.keys(st.ans).length} su ${N}`;
+  st.view='done';try{localStorage.removeItem(KEY)}catch(e){}
+  go('done');
+}
+// riprende una prova interrotta (es. Safari chiuso)
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.end&&s.view!=='done'){st=s;$('rmat').textContent=s.mat;build();if(Date.now()>=s.end)finish(true);else{go(s.view==='conf'?'conf':'exam');run()}}}catch(e){}
+}
+</script>
+</body>
+</html>
